@@ -29,18 +29,18 @@
 
 const BLOG_POSTS = [
   {
-    id: "la-trampa-del-balance-de-diciembre",
-    title: "La trampa del balance de diciembre: Validar el cansancio en un mes que exige celebración",
+    id: "el-agotamiento-de-fin-de-ano-soltar-el-balance-perfecto",
+    title: "El agotamiento de fin de año: soltar el balance perfecto y dar espacio a lo que sientes",
     category: "Psicología & Sociedad",
     readTime: "3 min de lectura",
     date: "Diciembre 2026",
     author: "Equipo Clínico Psicoencuentro",
-    summary: "Diciembre suele exigirnos gratitud y balances exitosos, pero el agotamiento acumulado también es válido. Descubre cómo soltar la exigencia social y transitar el fin de año con autocompasión.",
+    summary: "Llega diciembre y con él la presión implícita de celebrar logros y mostrar alegría. Descubre cómo validar tu cansancio y transitar el fin de año desde la aceptación.",
     content: [
-      "Llegado el mes de diciembre, la atmósfera pública se llena de festejos, balances y la implícita exigencia de celebrar. Sin embargo, para muchas personas, esta época no evoca un entusiasmo espontáneo, sino un agotamiento acumulado tras doce meses de altas demandas. La discrepancia entre cómo 'deberíamos' sentirnos y nuestra vivencia real suele transformar las fiestas en una carga emocional difícil de sostener.",
-      "La presión por mostrar plenitud y un optimismo inquebrantable a fin de año puede activar la trampa de la positividad tóxica. Cuando el entorno valida únicamente los triunfos y la alegría, tendemos a juzgar nuestras emociones incómodas —como la tristeza, la incertidumbre o el cansancio acumulado— como si fuesen fallas personales. Esta desconexión fomenta bucles de rumiación mental y pensamientos repetitivos que alteran el descanso y sobrecargan nuestro sistema nervioso.",
-      "Desde la Terapia de Aceptación y Compromiso (ACT), sabemos que luchar contra lo que sentimos solo amplifica el sufrimiento. Las emociones no son indicadores de éxito o fracaso, sino señales de nuestra experiencia vital. Reconocer que estás agotado o que el año no resultó como esperabas no te resta valor; por el contrario, validar tu cansancio es un acto de honestidad y autocuidado indispensable para recuperar el equilibrio interno.",
-      "No tienes que cumplir con todas las expectativas sociales ni forzar una felicidad de vitrina para cerrar el año. Darte permiso para declinar compromisos, pausar la autoexigencia y priorizar el descanso reparador es plenamente válido. Si sientes que la carga emocional sobrepasa tus herramientas actuales, el acompañamiento terapéutico ofrece un espacio seguro y compasivo para procesar las transiciones de la vida a tu propio ritmo."
+      "Al acercarnos a diciembre, es común sentir que el entorno nos exige un estado constante de balance, celebración y optimismo. Las redes sociales y las reuniones sociales imponen la idea de que debemos evaluar nuestro año con una sonrisa, como si cada meta no alcanzada fuera un fallo personal y el agotamiento acumulado fuera algo que debamos ocultar. Sin embargo, este cansancio colectivo no es un defecto individual, sino una respuesta humana y lógica ante doce meses de demandas laborales, emocionales y cotidianas.",
+      "Desde la psicología clínica y enfoques como la Terapia de Aceptación y Compromiso (ACT), comprendemos que forzarnos a experimentar una felicidad prefabricada suele generar el efecto contrario: incrementa la frustración y el malestar interior. Cuando intentamos reprimir la fatiga o la tristeza para encajar en las expectativas festivas, sobrecargamos nuestro sistema nervioso. Sentir nostalgia, cansancio o cierta incertidumbre ante el futuro es tan válido y humano como sentir alegría.",
+      "El hábito de realizar un balance anual riguroso suele activar sesgos donde evaluamos con más dureza los tropiezos que los aprendizajes sutiles. La rumiación sobre lo que faltó por concretar consume valiosa energía mental y nos distrae del presente, dificultando el descanso reparador que nuestro cuerpo realmente necesita. Exigirnos un cierre de año impecable solo añade un peso innecesario a una mente que ya busca desconectar y descansar.",
+      "Transitar estas semanas con mayor amabilidad implica soltar la necesidad de cumplir con las expectativas ajenas y darle lugar a tu experiencia real. Abrir espacio a lo que sientes hoy —sin juzgarlo ni intentar disfrazarlo— te permite recuperar tu propio ritmo. Si notas que la carga emocional sobrepasa tus herramientas, el acompañamiento terapéutico siempre puede ofrecerte un lugar seguro para procesar tu vivencia desde la autocompasión y la autenticidad."
     ],
     references: [
       "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424.",
