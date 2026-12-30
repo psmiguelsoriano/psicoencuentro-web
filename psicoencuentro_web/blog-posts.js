@@ -29,18 +29,18 @@
 
 const BLOG_POSTS = [
   {
-    id: "el-agotamiento-de-fin-de-ano-soltar-el-balance-perfecto",
-    title: "El agotamiento de fin de año: soltar el balance perfecto y dar espacio a lo que sientes",
+    id: "obligados-a-estar-felices-presion-emocional-fin-de-ano",
+    title: "¿Obligados a estar felices? Desarmando la presión emocional del fin de año",
     category: "Psicología & Sociedad",
     readTime: "3 min de lectura",
     date: "Diciembre 2026",
     author: "Equipo Clínico Psicoencuentro",
-    summary: "Llega diciembre y con él la presión implícita de celebrar logros y mostrar alegría. Descubre cómo validar tu cansancio y transitar el fin de año desde la aceptación.",
+    summary: "Llegar a diciembre con agotamiento es más común de lo que creemos. Descubre cómo la Terapia de Aceptación y Compromiso nos invita a validar el cansancio y soltar la presión de fin de año.",
     content: [
-      "Al acercarnos a diciembre, es común sentir que el entorno nos exige un estado constante de balance, celebración y optimismo. Las redes sociales y las reuniones sociales imponen la idea de que debemos evaluar nuestro año con una sonrisa, como si cada meta no alcanzada fuera un fallo personal y el agotamiento acumulado fuera algo que debamos ocultar. Sin embargo, este cansancio colectivo no es un defecto individual, sino una respuesta humana y lógica ante doce meses de demandas laborales, emocionales y cotidianas.",
-      "Desde la psicología clínica y enfoques como la Terapia de Aceptación y Compromiso (ACT), comprendemos que forzarnos a experimentar una felicidad prefabricada suele generar el efecto contrario: incrementa la frustración y el malestar interior. Cuando intentamos reprimir la fatiga o la tristeza para encajar en las expectativas festivas, sobrecargamos nuestro sistema nervioso. Sentir nostalgia, cansancio o cierta incertidumbre ante el futuro es tan válido y humano como sentir alegría.",
-      "El hábito de realizar un balance anual riguroso suele activar sesgos donde evaluamos con más dureza los tropiezos que los aprendizajes sutiles. La rumiación sobre lo que faltó por concretar consume valiosa energía mental y nos distrae del presente, dificultando el descanso reparador que nuestro cuerpo realmente necesita. Exigirnos un cierre de año impecable solo añade un peso innecesario a una mente que ya busca desconectar y descansar.",
-      "Transitar estas semanas con mayor amabilidad implica soltar la necesidad de cumplir con las expectativas ajenas y darle lugar a tu experiencia real. Abrir espacio a lo que sientes hoy —sin juzgarlo ni intentar disfrazarlo— te permite recuperar tu propio ritmo. Si notas que la carga emocional sobrepasa tus herramientas, el acompañamiento terapéutico siempre puede ofrecerte un lugar seguro para procesar tu vivencia desde la autocompasión y la autenticidad."
+      "Con la llegada de diciembre, el entorno se llena de luces, compras apresuradas y una invitación implícita a celebrar. Sin embargo, para muchas personas, el cierre de año no se siente como un festejo, sino como el tramo final de una carrera donde los recursos físicos y emocionales están completamente exhaustos.",
+      "Esta distancia entre la euforia social y el cansancio individual genera un fenómeno muy común: el sesgo de balance anual. Nos evaluamos con severidad, caemos en bucles de rumiación sobre lo que no logramos y nos juzgamos por no sentir la alegría que la positividad ambiental parece exigir. Exigirnos entusiasmo cuando el cuerpo pide pausa solo añade una pesada capa de culpa al agotamiento.",
+      "Desde la Terapia de Aceptación y Compromiso (ACT), comprendemos que la incomodidad no proviene solo de la fatiga acumulada, sino de la lucha constante contra nuestros propios estados internos. No existe una regla biológica que nos obligue a experimentar bienestar solo porque el calendario marque el fin de un ciclo. Validar el cansancio, la tristeza o el duelo por lo que no fue, resulta esencial para reducir la fricción mental.",
+      "Aprender a transitar estas fechas a tu propio ritmo, redefiniendo las expectativas y priorizando el descanso sobre el cumplimiento social, es un paso fundamental hacia el equilibrio personal. En el espacio terapéutico no buscamos forzar una actitud optimista, sino brindarte herramientas para acoger lo que sientes con amabilidad y construir un bienestar genuino."
     ],
     references: [
       "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424.",
