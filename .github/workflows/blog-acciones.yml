@@ -129,11 +129,8 @@ jobs:
             --title "$PR_TITLE" \
             --body-file /tmp/pr-body.md)
 
-          gh issue comment "$ISSUE_NUM" --body "¡Listo! Ya redacté el artículo completo con referencias científicas verificadas.
-
-**Revisa y aprueba en 1 clic aquí:** ${PR_URL}
-
-*(Si al leerlo quieres cambiar algo o rehacer la redacción, dentro del mismo borrador tendrás el botón **Rehacer**).* "
+          COMMENT_BODY=$(printf '¡Listo! Ya redacté el artículo completo con referencias científicas verificadas.\n\n**Revisa y aprueba en 1 clic aquí:** %s\n\n*(Si al leerlo quieres cambiar algo o rehacer la redacción, dentro del mismo borrador tendrás el botón **Rehacer**).*' "$PR_URL")
+          gh issue comment "$ISSUE_NUM" --body "$COMMENT_BODY"
 
           gh issue close "$ISSUE_NUM" --reason completed
 
