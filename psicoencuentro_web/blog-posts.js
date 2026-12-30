@@ -29,6 +29,25 @@
 
 const BLOG_POSTS = [
   {
+    id: "obligados-a-estar-felices-desarmando-la-presion-emocional",
+    title: "¿Obligados a estar felices? Desarmando la presión emocional del fin de año",
+    category: "Psicología & Sociedad",
+    readTime: "3 min de lectura",
+    date: "Diciembre 2026",
+    author: "Equipo Clínico Psicoencuentro",
+    summary: "El fin de año suele venir acompañado de un profundo agotamiento mental y la exigencia social de hacer balances perfectos. Aprende a validar tu fatiga.",
+    content: [
+      "A medida que se acerca diciembre, es común sentir una mezcla de cansancio acumulado y la imperativa exigencia social de cerrar el año con una sonrisa, cumpliendo con balances perfectos, metas cumplidas y celebraciones eufóricas. La cultura del rendimiento nos empuja a creer que el bienestar es una obligación constante y que cualquier atisbo de desánimo o fatiga es un fallo personal. No obstante, como bien apuntan expertos en salud mental, no existe ninguna obligación biológica ni emocional de sentirse permanentemente feliz solo porque el calendario marca el último mes.",
+      "Desde la perspectiva de la psicología contemporánea, y enmarcado en los principios de la Terapia de Aceptación y Compromiso (ACT), sabemos que luchar contra lo que sentimos solo incrementa nuestro malestar. Intentar reprimir el agotamiento o forzar una positividad tóxica genera un fenómeno de rumiación y resistencia interna que agrava el desgaste cognitivo. La investigación sobre rumiación y regulación emocional demuestra que dar espacio a las emociones difíciles, en lugar de juzgarlas o esconderlas debajo de la alfombra, es el primer paso indispensable para procesar el estrés y transitar el duelo por las expectativas no cumplidas (Nolen-Hoeksema et al., 2008).",
+      "El cierre de un ciclo anual no tiene por qué ser una auditoría implacable de tus logros. Es perfectamente válido llegar a estas alturas del año sintiendo que la energía se agota, que el cuerpo pide descanso y que las celebraciones se viven desde la sobriedad o la quietud. Validar tu fatiga no significa rendirte al pesimismo, sino reconocer con autocompasión tus propios límites. Al fin y al cabo, el bienestar real no se basa en alcanzar un estándar idealizado de felicidad colectiva, sino en aprender a habitar tu presente con honestidad y gentileza contigo mismo.",
+      "Si este fin de año se te hace cuesta arriba, recuerda que en el Centro de Atención Psicológica Psicoencuentro estamos aquí para acompañarte a transitar tus emociones sin juicios. Cuidar de tu salud mental implica también aprender a soltar la autoexigencia y regalarte el permiso legítimo de descansar."
+    ],
+    references: [
+      "Dwivedi, Y. K., et al. (2023). Opinion Paper: “So what if ChatGPT wrote it?” Multidisciplinary perspectives on opportunities, challenges and implications of generative conversational AI for research, practice and policy. International Journal of Information Management, 71(102642), 102642.",
+      "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424."
+    ]
+  },
+  {
     id: "neuroplasticidad-cerebro",
     title: "Neuroplasticidad: El superpoder de rediseñar tu propio cerebro",
     category: "Neurociencias & Hábitos",
