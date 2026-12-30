@@ -110,12 +110,16 @@ jobs:
           SLUG=$(cat /tmp/post-slug.txt)
           PR_TITLE=$(cat /tmp/pr-title.txt)
           BRANCH_NAME="blog/${SLUG}-${{ github.run_number }}"
+          BLOG_FILE="blog-posts.js"
+          if [ -f "psicoencuentro_web/blog-posts.js" ]; then
+            BLOG_FILE="psicoencuentro_web/blog-posts.js"
+          fi
 
           git config user.name "Psicoencuentro Blog Bot"
           git config user.email "psicoencuentrocentro@gmail.com"
 
           git checkout -b "$BRANCH_NAME"
-          git add blog-posts.js
+          git add "$BLOG_FILE"
           git commit -m "blog: borrador semanal (${SLUG})"
           git push origin "$BRANCH_NAME"
 
@@ -152,7 +156,11 @@ jobs:
           git fetch origin "$BASE_BRANCH" "$HEAD_BRANCH"
           git checkout -B "$HEAD_BRANCH" "origin/${HEAD_BRANCH}"
           # Restauramos blog-posts.js desde la rama principal para reemplazar (no duplicar) el borrador anterior
-          git checkout "origin/${BASE_BRANCH}" -- blog-posts.js
+          BLOG_FILE="blog-posts.js"
+          if [ -f "psicoencuentro_web/blog-posts.js" ]; then
+            BLOG_FILE="psicoencuentro_web/blog-posts.js"
+          fi
+          git checkout "origin/${BASE_BRANCH}" -- "$BLOG_FILE"
 
       - name: Generar nueva versión del borrador
         if: steps.parse.outputs.action == 'redo_pr_same_topic' || steps.parse.outputs.action == 'redo_pr_new_topic' || steps.parse.outputs.action == 'redo_pr_custom_topic'
@@ -184,7 +192,11 @@ jobs:
           git config user.name "Psicoencuentro Blog Bot"
           git config user.email "psicoencuentrocentro@gmail.com"
 
-          git add blog-posts.js
+          BLOG_FILE="blog-posts.js"
+          if [ -f "psicoencuentro_web/blog-posts.js" ]; then
+            BLOG_FILE="psicoencuentro_web/blog-posts.js"
+          fi
+          git add "$BLOG_FILE"
           git commit -m "blog: rehacer borrador (versión ${REV})"
           git push origin "$HEAD_BRANCH"
 
