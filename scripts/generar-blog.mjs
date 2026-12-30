@@ -56,10 +56,14 @@ async function resolveBlogPostsPath() {
 
 const DEFAULT_AUTHOR = 'Equipo Clínico Psicoencuentro';
 const PREFERRED_MODELS = [
-  process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
+  ...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []),
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash',
 ];
+let cachedWorkingModel = null;
+let cachedDiscoveredModels = null;
 
 const USER_AGENT =
   'PsicoencuentroBlogBot/1.1 (+https://psicoencuentro.cl; mailto:psicoencuentrocentro@gmail.com)';
@@ -544,56 +548,134 @@ async function fetchVerifiedReferences(academicQueries) {
 // Etapa 3: Llamadas a Gemini API (JSON estricto)
 // ----------------------------------------------------------------------------
 
+function scoreGeminiModelName(name) {
+  const lower = name.toLowerCase();
+  const verMatch = lower.match(/gemini-(\d+(?:\.\d+)?)/);
+  const version = verMatch ? Number(verMatch[1]) : 0;
+  let score = version * 100;
+  if (lower.includes('flash')) score += 40;
+  else if (lower.includes('pro')) score += 20;
+  if (!lower.includes('lite')) score += 6;
+  if (!lower.includes('preview') && !lower.includes('exp')) score += 10;
+  if (lower.includes('latest')) score += 5;
+  return score;
+}
+
+async function discoverAvailableGeminiModels(apiKey) {
+  if (cachedDiscoveredModels) return cachedDiscoveredModels;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+    const res = await fetchWithTimeout(url, {}, 15000);
+    if (!res.ok) {
+      console.warn(`Aviso descubrimiento modelos Gemini HTTP ${res.status}`);
+      cachedDiscoveredModels = [];
+      return cachedDiscoveredModels;
+    }
+
+    const data = await res.json();
+    const excluded = /(image|tts|audio|video|embedding|robotics|computer-use|veo|imagen|live|aqa|vision|med|learnlm)/i;
+
+    const candidates = (data.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, '').trim())
+      .filter((name) => /^gemini-/i.test(name) && !excluded.test(name))
+      .sort((a, b) => scoreGeminiModelName(b) - scoreGeminiModelName(a));
+
+    cachedDiscoveredModels = [...new Set(candidates)];
+    console.log(`    → Modelos Gemini activos descubiertos: ${cachedDiscoveredModels.slice(0, 6).join(', ') || 'ninguno'}`);
+    return cachedDiscoveredModels;
+  } catch (err) {
+    console.warn(`Aviso descubrimiento modelos Gemini: ${err.message}`);
+    cachedDiscoveredModels = [];
+    return cachedDiscoveredModels;
+  }
+}
+
+async function tryGeminiModel(apiKey, model, prompt, temperature) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const res = await fetchWithTimeout(
+    endpoint,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json',
+        },
+      }),
+    },
+    60000
+  );
+
+  if (!res.ok) {
+    const errBody = await res.text();
+    const err = new Error(`Gemini (${model}) HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  const rawText = data.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text || '')
+    .join('')
+    .trim();
+
+  if (!rawText) {
+    throw new Error(`Gemini (${model}) devolvió una respuesta vacía`);
+  }
+
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  return JSON.parse(cleaned);
+}
+
 async function callGeminiJson(apiKey, prompt, temperature = 0.6) {
   let lastError = null;
+  const tried = new Set();
 
-  for (const model of [...new Set(PREFERRED_MODELS)]) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const initialList = [
+    ...(cachedWorkingModel ? [cachedWorkingModel] : []),
+    ...PREFERRED_MODELS,
+  ];
 
+  for (const model of [...new Set(initialList)]) {
+    tried.add(model);
     try {
-      const res = await fetchWithTimeout(
-        endpoint,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature,
-              responseMimeType: 'application/json',
-            },
-          }),
-        },
-        45000
-      );
-
-      if (!res.ok) {
-        const errBody = await res.text();
-        lastError = new Error(`Gemini (${model}) HTTP ${res.status}: ${errBody.slice(0, 300)}`);
-        if ([400, 404, 429, 503].includes(res.status)) {
-          continue;
-        }
-        throw lastError;
-      }
-
-      const data = await res.json();
-      const rawText = data.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text || '')
-        .join('')
-        .trim();
-
-      if (!rawText) {
-        throw new Error(`Gemini (${model}) devolvió una respuesta vacía`);
-      }
-
-      const cleaned = rawText
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-
-      return JSON.parse(cleaned);
+      const parsed = await tryGeminiModel(apiKey, model, prompt, temperature);
+      cachedWorkingModel = model;
+      return parsed;
     } catch (err) {
       lastError = err;
+      console.warn(`    Aviso ${err.message}`);
+      if (err.status && ![400, 404, 429, 503].includes(err.status)) {
+        throw err;
+      }
+    }
+  }
+
+  // Respaldo automático: descubre los modelos activos de la API key actual
+  const discovered = await discoverAvailableGeminiModels(apiKey);
+  for (const model of discovered) {
+    if (tried.has(model)) continue;
+    tried.add(model);
+    try {
+      const parsed = await tryGeminiModel(apiKey, model, prompt, temperature);
+      cachedWorkingModel = model;
+      console.log(`    ✓ Modelo Gemini seleccionado automáticamente: ${model}`);
+      return parsed;
+    } catch (err) {
+      lastError = err;
+      console.warn(`    Aviso ${err.message}`);
+      if (err.status && ![400, 404, 429, 503].includes(err.status)) {
+        throw err;
+      }
     }
   }
 
