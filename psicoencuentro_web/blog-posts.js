@@ -29,22 +29,22 @@
 
 const BLOG_POSTS = [
   {
-    id: "obligados-a-estar-felices-desarmando-la-presion-emocional",
-    title: "¿Obligados a estar felices? Desarmando la presión emocional del fin de año",
+    id: "la-trampa-del-balance-de-diciembre",
+    title: "La trampa del balance de diciembre: Validar el cansancio en un mes que exige celebración",
     category: "Psicología & Sociedad",
     readTime: "3 min de lectura",
     date: "Diciembre 2026",
     author: "Equipo Clínico Psicoencuentro",
-    summary: "El fin de año suele venir acompañado de un profundo agotamiento mental y la exigencia social de hacer balances perfectos. Aprende a validar tu fatiga.",
+    summary: "Diciembre suele exigirnos gratitud y balances exitosos, pero el agotamiento acumulado también es válido. Descubre cómo soltar la exigencia social y transitar el fin de año con autocompasión.",
     content: [
-      "A medida que se acerca diciembre, es común sentir una mezcla de cansancio acumulado y la imperativa exigencia social de cerrar el año con una sonrisa, cumpliendo con balances perfectos, metas cumplidas y celebraciones eufóricas. La cultura del rendimiento nos empuja a creer que el bienestar es una obligación constante y que cualquier atisbo de desánimo o fatiga es un fallo personal. No obstante, como bien apuntan expertos en salud mental, no existe ninguna obligación biológica ni emocional de sentirse permanentemente feliz solo porque el calendario marca el último mes.",
-      "Desde la perspectiva de la psicología contemporánea, y enmarcado en los principios de la Terapia de Aceptación y Compromiso (ACT), sabemos que luchar contra lo que sentimos solo incrementa nuestro malestar. Intentar reprimir el agotamiento o forzar una positividad tóxica genera un fenómeno de rumiación y resistencia interna que agrava el desgaste cognitivo. La investigación sobre rumiación y regulación emocional demuestra que dar espacio a las emociones difíciles, en lugar de juzgarlas o esconderlas debajo de la alfombra, es el primer paso indispensable para procesar el estrés y transitar el duelo por las expectativas no cumplidas (Nolen-Hoeksema et al., 2008).",
-      "El cierre de un ciclo anual no tiene por qué ser una auditoría implacable de tus logros. Es perfectamente válido llegar a estas alturas del año sintiendo que la energía se agota, que el cuerpo pide descanso y que las celebraciones se viven desde la sobriedad o la quietud. Validar tu fatiga no significa rendirte al pesimismo, sino reconocer con autocompasión tus propios límites. Al fin y al cabo, el bienestar real no se basa en alcanzar un estándar idealizado de felicidad colectiva, sino en aprender a habitar tu presente con honestidad y gentileza contigo mismo.",
-      "Si este fin de año se te hace cuesta arriba, recuerda que en el Centro de Atención Psicológica Psicoencuentro estamos aquí para acompañarte a transitar tus emociones sin juicios. Cuidar de tu salud mental implica también aprender a soltar la autoexigencia y regalarte el permiso legítimo de descansar."
+      "Llegado el mes de diciembre, la atmósfera pública se llena de festejos, balances y la implícita exigencia de celebrar. Sin embargo, para muchas personas, esta época no evoca un entusiasmo espontáneo, sino un agotamiento acumulado tras doce meses de altas demandas. La discrepancia entre cómo 'deberíamos' sentirnos y nuestra vivencia real suele transformar las fiestas en una carga emocional difícil de sostener.",
+      "La presión por mostrar plenitud y un optimismo inquebrantable a fin de año puede activar la trampa de la positividad tóxica. Cuando el entorno valida únicamente los triunfos y la alegría, tendemos a juzgar nuestras emociones incómodas —como la tristeza, la incertidumbre o el cansancio acumulado— como si fuesen fallas personales. Esta desconexión fomenta bucles de rumiación mental y pensamientos repetitivos que alteran el descanso y sobrecargan nuestro sistema nervioso.",
+      "Desde la Terapia de Aceptación y Compromiso (ACT), sabemos que luchar contra lo que sentimos solo amplifica el sufrimiento. Las emociones no son indicadores de éxito o fracaso, sino señales de nuestra experiencia vital. Reconocer que estás agotado o que el año no resultó como esperabas no te resta valor; por el contrario, validar tu cansancio es un acto de honestidad y autocuidado indispensable para recuperar el equilibrio interno.",
+      "No tienes que cumplir con todas las expectativas sociales ni forzar una felicidad de vitrina para cerrar el año. Darte permiso para declinar compromisos, pausar la autoexigencia y priorizar el descanso reparador es plenamente válido. Si sientes que la carga emocional sobrepasa tus herramientas actuales, el acompañamiento terapéutico ofrece un espacio seguro y compasivo para procesar las transiciones de la vida a tu propio ritmo."
     ],
     references: [
-      "Dwivedi, Y. K., et al. (2023). Opinion Paper: “So what if ChatGPT wrote it?” Multidisciplinary perspectives on opportunities, challenges and implications of generative conversational AI for research, practice and policy. International Journal of Information Management, 71(102642), 102642.",
-      "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424."
+      "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424.",
+      "Darling‐Hammond, L., et al. (2019). Implications for educational practice of the science of learning and development. Applied Developmental Science, 24(2), 97-140."
     ]
   },
   {
