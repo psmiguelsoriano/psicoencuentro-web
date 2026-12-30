@@ -1,0 +1,195 @@
+name: Blog Psicoencuentro — Elegir Tema o Rehacer
+
+on:
+  issues:
+    types: [edited]
+  pull_request:
+    types: [edited]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: blog-acciones-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  procesar-accion-blog:
+    name: Procesar elección o rehacer borrador
+    runs-on: ubuntu-latest
+    if: github.event.sender.type != 'Bot' && github.actor != 'github-actions[bot]'
+
+    steps:
+      - name: Verificar que quien interactúa tiene permisos en el repositorio
+        id: auth
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.actor }}" = "${{ github.repository_owner }}" ]; then
+            echo "Propietario del repositorio verificado (${{ github.actor }})."
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          PERM=$(gh api "repos/${{ github.repository }}/collaborators/${{ github.actor }}/permission" --jq '.permission' 2>/dev/null || echo "none")
+          echo "Permiso de ${{ github.actor }}: $PERM"
+          if [ "$PERM" = "admin" ] || [ "$PERM" = "write" ] || [ "$PERM" = "maintain" ]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Usuario sin permisos de edición en el repo; se ignora el evento por seguridad."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Descargar repositorio
+        if: steps.auth.outputs.allowed == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js 20
+        if: steps.auth.outputs.allowed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Interpretar casilla marcada o comentario
+        id: parse
+        if: steps.auth.outputs.allowed == 'true'
+        run: node scripts/generar-blog.mjs --parse-action
+
+      # =======================================================================
+      # ACCIÓN 1: Rehacer las 3 propuestas en el mismo Issue
+      # =======================================================================
+      - name: Generar 3 temas nuevos (Rehacer propuestas)
+        if: steps.parse.outputs.action == 'redo_proposals'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROPOSAL_ROUND: ${{ steps.parse.outputs.next_round }}
+          REJECTED_TOPICS_FILE: /tmp/rejected-topics.json
+          ISSUE_TITLE_FILE: /tmp/issue-title.txt
+          ISSUE_BODY_FILE: /tmp/issue-body.md
+        run: node scripts/generar-blog.mjs --propose-topics
+
+      - name: Actualizar Issue con las 3 nuevas propuestas
+        if: steps.parse.outputs.action == 'redo_proposals'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_NUM="${{ steps.parse.outputs.issue_number }}"
+          ROUND="${{ steps.parse.outputs.next_round }}"
+          gh issue edit "$ISSUE_NUM" --body-file /tmp/issue-body.md
+          gh issue comment "$ISSUE_NUM" --body "Listo, ya actualicé arriba **3 propuestas nuevas (Ronda #${ROUND})** descartando las anteriores. Marca la casilla de la que prefieras o vuelve a elegir **Rehacer**."
+
+      # =======================================================================
+      # ACCIÓN 2: Redactar borrador completo a partir de Opción 1, 2, 3 o tema manual
+      # =======================================================================
+      - name: Redactar artículo completo de la opción elegida
+        if: steps.parse.outputs.action == 'generate_from_option' || steps.parse.outputs.action == 'generate_manual_topic'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SELECTED_TOPIC_FILE: /tmp/selected-topic.json
+          MANUAL_TOPIC_FILE: /tmp/manual-topic.txt
+          REJECTED_TOPICS_FILE: /tmp/rejected-topics.json
+          PR_BODY_FILE: /tmp/pr-body.md
+          PR_TITLE_FILE: /tmp/pr-title.txt
+          POST_SLUG_FILE: /tmp/post-slug.txt
+        run: |
+          node scripts/generar-blog.mjs
+          node scripts/generar-blog.mjs --validate-only
+
+      - name: Crear Pull Request del borrador y enlazarlo en el Issue
+        if: steps.parse.outputs.action == 'generate_from_option' || steps.parse.outputs.action == 'generate_manual_topic'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_NUM="${{ steps.parse.outputs.issue_number }}"
+          SLUG=$(cat /tmp/post-slug.txt)
+          PR_TITLE=$(cat /tmp/pr-title.txt)
+          BRANCH_NAME="blog/${SLUG}-${{ github.run_number }}"
+
+          git config user.name "Psicoencuentro Blog Bot"
+          git config user.email "psicoencuentrocentro@gmail.com"
+
+          git checkout -b "$BRANCH_NAME"
+          git add blog-posts.js
+          git commit -m "blog: borrador semanal (${SLUG})"
+          git push origin "$BRANCH_NAME"
+
+          PR_URL=$(gh pr create \
+            --base "${{ github.event.repository.default_branch }}" \
+            --head "$BRANCH_NAME" \
+            --title "$PR_TITLE" \
+            --body-file /tmp/pr-body.md)
+
+          gh issue comment "$ISSUE_NUM" --body "¡Listo! Ya redacté el artículo completo con referencias científicas verificadas.
+
+**Revisa y aprueba en 1 clic aquí:** ${PR_URL}
+
+*(Si al leerlo quieres cambiar algo o rehacer la redacción, dentro del mismo borrador tendrás el botón **Rehacer**).* "
+
+          gh issue close "$ISSUE_NUM" --reason completed
+
+      # =======================================================================
+      # ACCIÓN 3: Rehacer un borrador existente dentro del mismo Pull Request
+      # =======================================================================
+      - name: Preparar rama limpia del Pull Request
+        id: pr-branch
+        if: steps.parse.outputs.action == 'redo_pr_same_topic' || steps.parse.outputs.action == 'redo_pr_new_topic' || steps.parse.outputs.action == 'redo_pr_custom_topic'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUM="${{ steps.parse.outputs.pr_number }}"
+          HEAD_BRANCH=$(gh pr view "$PR_NUM" --json headRefName --jq '.headRefName')
+          BASE_BRANCH=$(gh pr view "$PR_NUM" --json baseRefName --jq '.baseRefName')
+
+          echo "head_branch=$HEAD_BRANCH" >> "$GITHUB_OUTPUT"
+          echo "base_branch=$BASE_BRANCH" >> "$GITHUB_OUTPUT"
+
+          git fetch origin "$BASE_BRANCH" "$HEAD_BRANCH"
+          git checkout -B "$HEAD_BRANCH" "origin/${HEAD_BRANCH}"
+          # Restauramos blog-posts.js desde la rama principal para reemplazar (no duplicar) el borrador anterior
+          git checkout "origin/${BASE_BRANCH}" -- blog-posts.js
+
+      - name: Generar nueva versión del borrador
+        if: steps.parse.outputs.action == 'redo_pr_same_topic' || steps.parse.outputs.action == 'redo_pr_new_topic' || steps.parse.outputs.action == 'redo_pr_custom_topic'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SELECTED_TOPIC_FILE: /tmp/selected-topic.json
+          MANUAL_TOPIC_FILE: /tmp/manual-topic.txt
+          REJECTED_TOPICS_FILE: /tmp/rejected-topics.json
+          REDO_INSTRUCTIONS_FILE: /tmp/redo-instructions.txt
+          PREVIOUS_TITLE_FILE: /tmp/previous-title.txt
+          PR_REVISION: ${{ steps.parse.outputs.next_revision }}
+          PR_BODY_FILE: /tmp/pr-body.md
+          PR_TITLE_FILE: /tmp/pr-title.txt
+          POST_SLUG_FILE: /tmp/post-slug.txt
+        run: |
+          node scripts/generar-blog.mjs
+          node scripts/generar-blog.mjs --validate-only
+
+      - name: Actualizar Pull Request con la nueva versión
+        if: steps.parse.outputs.action == 'redo_pr_same_topic' || steps.parse.outputs.action == 'redo_pr_new_topic' || steps.parse.outputs.action == 'redo_pr_custom_topic'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUM="${{ steps.parse.outputs.pr_number }}"
+          REV="${{ steps.parse.outputs.next_revision }}"
+          HEAD_BRANCH="${{ steps.pr-branch.outputs.head_branch }}"
+          PR_TITLE=$(cat /tmp/pr-title.txt)
+
+          git config user.name "Psicoencuentro Blog Bot"
+          git config user.email "psicoencuentrocentro@gmail.com"
+
+          git add blog-posts.js
+          git commit -m "blog: rehacer borrador (versión ${REV})"
+          git push origin "$HEAD_BRANCH"
+
+          gh pr edit "$PR_NUM" \
+            --title "$PR_TITLE" \
+            --body-file /tmp/pr-body.md
+
+          gh pr comment "$PR_NUM" --body "¡Listo! Ya actualicé este borrador con la **Versión #${REV}** arriba. Puedes aprobarlo en 1 clic con **Merge pull request**, editarlo manualmente o volver a marcar **Rehacer**."
