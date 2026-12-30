@@ -34,8 +34,25 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const WEB_ROOT = path.resolve(__dirname, '..');
-const BLOG_POSTS_PATH = path.join(WEB_ROOT, 'blog-posts.js');
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+async function resolveBlogPostsPath() {
+  const candidates = [
+    path.join(REPO_ROOT, 'psicoencuentro_web', 'blog-posts.js'),
+    path.join(REPO_ROOT, 'blog-posts.js'),
+  ];
+  for (const candidate of candidates) {
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // probar siguiente ubicación
+    }
+  }
+  throw new Error(
+    'No se encontró blog-posts.js ni en psicoencuentro_web/blog-posts.js ni en la raíz del repositorio.'
+  );
+}
 
 const DEFAULT_AUTHOR = 'Equipo Clínico Psicoencuentro';
 const PREFERRED_MODELS = [
@@ -843,7 +860,15 @@ ${metaComment}
 `;
 }
 
-function buildPrBodyMarkdown({ post, topicPlan, selectedRefs, isoDate, revision = 1, rejectedTopics = [] }) {
+function buildPrBodyMarkdown({
+  post,
+  topicPlan,
+  selectedRefs,
+  isoDate,
+  revision = 1,
+  rejectedTopics = [],
+  blogFileRel = 'psicoencuentro_web/blog-posts.js',
+}) {
   const paragraphsMd = post.content.map((p) => `${p}\n`).join('\n');
   const refsMd = selectedRefs
     .map((r) => `- ${r.citation}${r.doi ? ` ([Ver estudio](${r.doi}))` : ''}`)
@@ -870,7 +895,7 @@ Este borrador fue generado automáticamente para revisión del **Equipo Clínico
 ### Aprobar en 1 clic
 - **Para publicar en \`psicoencuentro.cl\`:** haz clic en el botón verde **Merge pull request** al final de esta página. Cloudflare Pages actualizará el sitio en ~20 segundos.
 - **Para ver cómo se verá antes de publicar:** abre el enlace de **Cloudflare Pages Preview** en la sección de *Checks* abajo.
-- **Para editar una palabra manualmente:** entra a **Files changed** → ícono de lápiz en \`blog-posts.js\`.
+- **Para editar una palabra manualmente:** entra a **Files changed** → ícono de lápiz en \`${blogFileRel}\`.
 - **Para descartar sin publicar:** haz clic en **Close pull request**.
 
 ### ¿No te convence? Rehacer con 1 clic
@@ -1134,11 +1159,13 @@ async function main() {
     return;
   }
 
-  const rawSource = await fs.readFile(BLOG_POSTS_PATH, 'utf8');
+  const blogPostsPath = await resolveBlogPostsPath();
+  const blogFileRel = path.relative(REPO_ROOT, blogPostsPath).replace(/\\/g, '/');
+  const rawSource = await fs.readFile(blogPostsPath, 'utf8');
   const { headerComment, posts: existingPosts } = parseBlogPostsFile(rawSource);
 
   existingPosts.forEach((p, idx) => validatePostSchema(p, `artículo existente #${idx + 1}`));
-  console.log(`✓ blog-posts.js válido (${existingPosts.length} artículos actuales).`);
+  console.log(`✓ ${blogFileRel} válido (${existingPosts.length} artículos actuales).`);
 
   if (validateOnly) {
     return;
@@ -1327,6 +1354,7 @@ async function main() {
     isoDate: dateInfo.isoDate,
     revision,
     rejectedTopics,
+    blogFileRel,
   });
 
   if (dryRun) {
@@ -1337,8 +1365,8 @@ async function main() {
     return;
   }
 
-  await fs.writeFile(BLOG_POSTS_PATH, updatedFileContent, 'utf8');
-  console.log(`✓ Artículo "${newPost.title}" agregado exitosamente a blog-posts.js`);
+  await fs.writeFile(blogPostsPath, updatedFileContent, 'utf8');
+  console.log(`✓ Artículo "${newPost.title}" agregado exitosamente a ${blogFileRel}`);
 
   if (process.env.PR_BODY_FILE) {
     await fs.writeFile(process.env.PR_BODY_FILE, prBody, 'utf8');
@@ -1355,4 +1383,3 @@ main().catch((err) => {
   console.error('✗ Error en el generador semanal:', err.message || err);
   process.exit(1);
 });
-
