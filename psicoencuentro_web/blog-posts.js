@@ -29,6 +29,25 @@
 
 const BLOG_POSTS = [
   {
+    id: "obligados-a-estar-felices-presion-emocional-fin-de-ano",
+    title: "¿Obligados a estar felices? Desarmando la presión emocional del fin de año",
+    category: "Psicología & Sociedad",
+    readTime: "3 min de lectura",
+    date: "Diciembre 2026",
+    author: "Equipo Clínico Psicoencuentro",
+    summary: "Llegar a diciembre con agotamiento es más común de lo que creemos. Descubre cómo la Terapia de Aceptación y Compromiso nos invita a validar el cansancio y soltar la presión de fin de año.",
+    content: [
+      "Con la llegada de diciembre, el entorno se llena de luces, compras apresuradas y una invitación implícita a celebrar. Sin embargo, para muchas personas, el cierre de año no se siente como un festejo, sino como el tramo final de una carrera donde los recursos físicos y emocionales están completamente exhaustos.",
+      "Esta distancia entre la euforia social y el cansancio individual genera un fenómeno muy común: el sesgo de balance anual. Nos evaluamos con severidad, caemos en bucles de rumiación sobre lo que no logramos y nos juzgamos por no sentir la alegría que la positividad ambiental parece exigir. Exigirnos entusiasmo cuando el cuerpo pide pausa solo añade una pesada capa de culpa al agotamiento.",
+      "Desde la Terapia de Aceptación y Compromiso (ACT), comprendemos que la incomodidad no proviene solo de la fatiga acumulada, sino de la lucha constante contra nuestros propios estados internos. No existe una regla biológica que nos obligue a experimentar bienestar solo porque el calendario marque el fin de un ciclo. Validar el cansancio, la tristeza o el duelo por lo que no fue, resulta esencial para reducir la fricción mental.",
+      "Aprender a transitar estas fechas a tu propio ritmo, redefiniendo las expectativas y priorizando el descanso sobre el cumplimiento social, es un paso fundamental hacia el equilibrio personal. En el espacio terapéutico no buscamos forzar una actitud optimista, sino brindarte herramientas para acoger lo que sientes con amabilidad y construir un bienestar genuino."
+    ],
+    references: [
+      "Nolen–Hoeksema, S., Wisco, B. E., & Lyubomirsky, S. (2008). Rethinking Rumination. Perspectives on Psychological Science, 3(5), 400-424.",
+      "Darling‐Hammond, L., et al. (2019). Implications for educational practice of the science of learning and development. Applied Developmental Science, 24(2), 97-140."
+    ]
+  },
+  {
     id: "neuroplasticidad-cerebro",
     title: "Neuroplasticidad: El superpoder de rediseñar tu propio cerebro",
     category: "Neurociencias & Hábitos",
