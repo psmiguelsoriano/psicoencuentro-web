@@ -9,14 +9,14 @@ Sitio web oficial del Centro de Atención Psicológica **Psicoencuentro**, desar
 * **Identidad y Diseño Cálido:** Paleta cromática oficial de Psicoencuentro (`#3A4D5C`, `#8A978C`, `#DAA686`, `#7B5E4D`).
 * **Equipo Clínico:** Perfiles profesionales detallados de los 4 psicólogos con sus fotos originales, registros en la Superintendencia de Salud y enfoques terapéuticos.
 * **Sedes Físicas & Modalidades:**
-  * **Sede Providencia:** Av. Hernando de Aguirre 128, Of. 908 (Metro Tobalaba L1/L4) con mapa de Google Maps integrado y accesos rápidos a Waze/Maps.
+  * **Sede Providencia:** Av. Hernando de Aguirre 128, Of. 904 (Metro Tobalaba L1/L4) con mapa de Google Maps integrado y accesos rápidos a Waze/Maps.
   * **Sede La Reina:** Av. Echeñique 5839, Of. 508 (Metro Simón Bolívar L4) con mapa de Google Maps integrado.
   * **Modalidad Online:** Información para sesiones virtuales en todo Chile y el extranjero.
 * **Convenios y Reembolsos:**
   * Emisión de Boleta Electrónica de Honorarios para Isapres y Seguros Complementarios.
   * Convenio PAPSI USACH (con formulario de ingreso directo).
   * Convenio San Joaquín (con formulario de ingreso directo).
-* **Blog de Psicoeducación:** 4 artículos científicos divulgativos maquetados con referencias en revistas de impacto.
+* **Blog de Psicoeducación:** Artículos científicos divulgativos con referencias reales en revistas de impacto, botón **"Ver más artículos"** (carga progresiva de 4 en 4) y **generación semanal automatizada en borrador** vía GitHub Actions.
 * **Agendamiento:** Integración con Google Calendar y formulario de admisión.
 * **Botón Flotante Permanente de WhatsApp:** Con mensaje de saludo preconfigurado.
 * **Aviso de Emergencias:** Información ética de derivación (*4141, Salud Responde 600 360 77 77).
@@ -48,6 +48,9 @@ Para publicar una nueva entrada:
 },
 ```
 3. Guarda el archivo y haz `git commit` y `git push`. Cloudflare Pages actualizará el sitio automáticamente en 20 segundos.
+
+### 🤖 Publicación Semanal Automática (3 propuestas + botón Rehacer + aprobación en 1 clic)
+El proyecto incluye un flujo en `.github/workflows/blog-semanal.yml`, `.github/workflows/blog-acciones.yml` y `scripts/generar-blog.mjs` que cada **miércoles a las ~11:05 hrs (Chile)** propone **3 temas virales** en un Issue de GitHub con casillas clicables para elegir 1 o pedir **Rehacer** (3 temas nuevos). Al elegir una opción, busca estudios reales (OpenAlex/CrossRef), redacta el borrador con Gemini API y abre un **Pull Request** (también con casillas para **Rehacer redacción** o **cambiar de tema**) listo para publicar en 1 clic. Ver instrucciones paso a paso en [GUIA_BLOG_AUTOMATICO.md](GUIA_BLOG_AUTOMATICO.md).
 
 ---
 

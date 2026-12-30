@@ -1002,6 +1002,38 @@ h1, h2, h3, h4, h5 {
   transform: translateX(4px);
 }
 
+.blog-actions {
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.blog-actions[hidden] {
+  display: none;
+}
+
+.blog-counter {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+}
+
+.blog-load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+}
+
+.blog-load-more-btn svg {
+  transition: transform var(--transition-fast);
+}
+
+.blog-load-more-btn[data-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 /* Modal de Lectura del Blog */
 .modal-overlay {
   position: fixed;

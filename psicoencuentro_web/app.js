@@ -75,8 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 5. Render Blog Articles from blog-posts.js
+  // 5. Render Blog Articles from blog-posts.js (con botón "Ver más artículos")
   const blogGrid = document.getElementById('blog-grid');
+  const blogActions = document.getElementById('blog-actions');
+  const blogCounter = document.getElementById('blog-counter');
+  const blogLoadMoreBtn = document.getElementById('blog-load-more');
   const blogModal = document.getElementById('blog-modal');
   const modalClose = document.getElementById('modal-close');
   const modalTag = document.getElementById('modal-article-tag');
@@ -86,19 +89,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalRefsList = document.getElementById('modal-refs-list');
   const modalRefsWrap = document.getElementById('modal-references-wrap');
 
-  if (blogGrid && typeof BLOG_POSTS !== 'undefined') {
+  const INITIAL_BLOG_COUNT = 4;
+  const BLOG_LOAD_STEP = 4;
+  let visibleBlogCount = INITIAL_BLOG_COUNT;
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderBlogPosts() {
+    if (!blogGrid || typeof BLOG_POSTS === 'undefined') return;
+
+    const total = BLOG_POSTS.length;
+    const countToShow = Math.min(visibleBlogCount, total);
+    const postsToShow = BLOG_POSTS.slice(0, countToShow);
+
     blogGrid.innerHTML = '';
-    BLOG_POSTS.forEach((post, index) => {
+    postsToShow.forEach((post) => {
       const card = document.createElement('article');
       card.className = 'blog-card';
       card.setAttribute('data-id', post.id);
       card.innerHTML = `
         <div class="blog-meta">
-          <span class="blog-category">${post.category}</span>
-          <span class="blog-time">${post.readTime}</span>
+          <span class="blog-category">${escapeHtml(post.category)}</span>
+          <span class="blog-time">${escapeHtml(post.readTime)}</span>
         </div>
-        <h3 class="blog-title">${post.title}</h3>
-        <p class="blog-excerpt">${post.summary}</p>
+        <h3 class="blog-title">${escapeHtml(post.title)}</h3>
+        <p class="blog-excerpt">${escapeHtml(post.summary)}</p>
         <span class="blog-read-more">
           Leer artículo completo
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -111,7 +133,44 @@ document.addEventListener('DOMContentLoaded', () => {
       card.addEventListener('click', () => openArticleModal(post));
       blogGrid.appendChild(card);
     });
+
+    if (blogActions && blogLoadMoreBtn) {
+      if (total > INITIAL_BLOG_COUNT) {
+        blogActions.hidden = false;
+        if (blogCounter) {
+          blogCounter.textContent = `Mostrando ${countToShow} de ${total} artículos`;
+        }
+        const isFullyExpanded = countToShow >= total;
+        const labelSpan = blogLoadMoreBtn.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = isFullyExpanded
+            ? 'Mostrar menos artículos'
+            : `Ver más artículos (${total - countToShow} más)`;
+        }
+        blogLoadMoreBtn.setAttribute('data-expanded', String(isFullyExpanded));
+      } else {
+        blogActions.hidden = true;
+      }
+    }
   }
+
+  if (blogLoadMoreBtn && typeof BLOG_POSTS !== 'undefined') {
+    blogLoadMoreBtn.addEventListener('click', () => {
+      if (visibleBlogCount >= BLOG_POSTS.length) {
+        visibleBlogCount = INITIAL_BLOG_COUNT;
+        const blogSection = document.getElementById('blog');
+        if (blogSection) {
+          const offsetPosition = blogSection.getBoundingClientRect().top + window.pageYOffset - 80;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      } else {
+        visibleBlogCount = Math.min(visibleBlogCount + BLOG_LOAD_STEP, BLOG_POSTS.length);
+      }
+      renderBlogPosts();
+    });
+  }
+
+  renderBlogPosts();
 
   function openArticleModal(post) {
     if (!blogModal) return;
@@ -119,13 +178,23 @@ document.addEventListener('DOMContentLoaded', () => {
     modalTitle.textContent = post.title;
     modalMeta.textContent = `Por ${post.author} • ${post.date} • ${post.readTime}`;
 
-    // Paragraphs
-    modalBody.innerHTML = post.content.map(p => `<p>${p}</p>`).join('');
+    // Paragraphs (safe textContent rendering)
+    modalBody.innerHTML = '';
+    (post.content || []).forEach((paragraph) => {
+      const p = document.createElement('p');
+      p.textContent = paragraph;
+      modalBody.appendChild(p);
+    });
 
-    // References
+    // References (safe textContent rendering)
+    modalRefsList.innerHTML = '';
     if (post.references && post.references.length > 0) {
       modalRefsWrap.style.display = 'block';
-      modalRefsList.innerHTML = post.references.map(ref => `<li>${ref}</li>`).join('');
+      post.references.forEach((ref) => {
+        const li = document.createElement('li');
+        li.textContent = ref;
+        modalRefsList.appendChild(li);
+      });
     } else {
       modalRefsWrap.style.display = 'none';
     }
