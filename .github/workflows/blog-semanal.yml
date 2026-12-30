@@ -1,0 +1,140 @@
+name: Blog Semanal Psicoencuentro (3 Propuestas)
+
+on:
+  schedule:
+    # Se dispara miércoles 14:05 y 15:05 UTC para cubrir siempre ~11:00 hrs en Chile
+    # (verano UTC-3 e invierno UTC-4) evitando la congestión exacta de las :00 en GitHub.
+    # El paso "Verificar hora Chile" filtra la hora exacta (11:xx).
+    - cron: '5 14,15 * * 3'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: '¿Qué deseas generar?'
+        required: true
+        default: 'proponer-3-temas'
+        type: choice
+        options:
+          - proponer-3-temas
+          - borrador-directo
+      tema_manual:
+        description: 'Tema específico opcional (si lo llenas, redacta el borrador directo sobre ese tema)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  blog-semanal:
+    name: Generar propuestas semanales o borrador directo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verificar hora local de Chile (11:00 hrs)
+        id: check-time
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Ejecución manual solicitada: se procede de inmediato."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHILE_HOUR=$(TZ="America/Santiago" date +%H)
+          CHILE_NOW=$(TZ="America/Santiago" date '+%Y-%m-%d %H:%M %Z')
+          echo "Hora actual en Chile: $CHILE_NOW"
+
+          if [ "$CHILE_HOUR" = "11" ]; then
+            echo "Es la franja de las 11:00 hrs en Chile: se procede."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No corresponde a las 11:00 hrs en Chile (hora detectada: $CHILE_HOUR): se omite esta ejecución."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Determinar modo de ejecución
+        id: mode
+        if: steps.check-time.outputs.should_run == 'true'
+        env:
+          TEMA: ${{ inputs.tema_manual }}
+          MODO: ${{ inputs.modo }}
+        run: |
+          if [ -n "$TEMA" ] || [ "$MODO" = "borrador-directo" ]; then
+            echo "run_mode=direct" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_mode=propose" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Descargar repositorio
+        if: steps.check-time.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        if: steps.check-time.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # -----------------------------------------------------------------------
+      # MODO POR DEFECTO (Miércoles 11:05 hrs): Proponer 3 temas virales en Issue
+      # -----------------------------------------------------------------------
+      - name: Generar 3 propuestas virales de la semana
+        if: steps.check-time.outputs.should_run == 'true' && steps.mode.outputs.run_mode == 'propose'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROPOSAL_ROUND: '1'
+          ISSUE_TITLE_FILE: /tmp/issue-title.txt
+          ISSUE_BODY_FILE: /tmp/issue-body.md
+        run: node scripts/generar-blog.mjs --propose-topics
+
+      - name: Abrir Issue con las 3 opciones clicables
+        if: steps.check-time.outputs.should_run == 'true' && steps.mode.outputs.run_mode == 'propose'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_TITLE=$(cat /tmp/issue-title.txt)
+          gh issue create \
+            --title "$ISSUE_TITLE" \
+            --body-file /tmp/issue-body.md
+
+      # -----------------------------------------------------------------------
+      # MODO DIRECTO (Manual con tema propio o borrador-directo)
+      # -----------------------------------------------------------------------
+      - name: Generar borrador directo de artículo
+        if: steps.check-time.outputs.should_run == 'true' && steps.mode.outputs.run_mode == 'direct'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MANUAL_TOPIC: ${{ inputs.tema_manual }}
+          PR_BODY_FILE: /tmp/pr-body.md
+          PR_TITLE_FILE: /tmp/pr-title.txt
+          POST_SLUG_FILE: /tmp/post-slug.txt
+        run: node scripts/generar-blog.mjs
+
+      - name: Validar sintaxis de blog-posts.js
+        if: steps.check-time.outputs.should_run == 'true' && steps.mode.outputs.run_mode == 'direct'
+        run: node scripts/generar-blog.mjs --validate-only
+
+      - name: Crear rama y Pull Request para aprobación en 1 clic
+        if: steps.check-time.outputs.should_run == 'true' && steps.mode.outputs.run_mode == 'direct'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SLUG=$(cat /tmp/post-slug.txt)
+          PR_TITLE=$(cat /tmp/pr-title.txt)
+          BRANCH_NAME="blog/${SLUG}-${{ github.run_number }}"
+
+          git config user.name "Psicoencuentro Blog Bot"
+          git config user.email "psicoencuentrocentro@gmail.com"
+
+          git checkout -b "$BRANCH_NAME"
+          git add blog-posts.js
+          git commit -m "blog: borrador semanal (${SLUG})"
+          git push origin "$BRANCH_NAME"
+
+          gh pr create \
+            --base "${{ github.event.repository.default_branch }}" \
+            --head "$BRANCH_NAME" \
+            --title "$PR_TITLE" \
+            --body-file /tmp/pr-body.md
